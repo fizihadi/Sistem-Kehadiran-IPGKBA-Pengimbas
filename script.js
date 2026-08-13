@@ -6,6 +6,9 @@ function onScanSuccess(scannedCode) {
   isScanning = false;
 
   let logDiv = document.getElementById('log');
+  let doneBtn = document.getElementById('doneBtn');
+  let successSound = document.getElementById('successSound');
+
   logDiv.style.color = "#ffd700"; // Yellow
   logDiv.innerText = "Mengesahkan Kehadiran..";
 
@@ -13,27 +16,43 @@ function onScanSuccess(scannedCode) {
     .then(res => res.json())
     .then(data => {
       if (data.success) {
+        // 🔊 Play Audio 
+        if (successSound) {
+          successSound.currentTime = 0; 
+          successSound.play().catch(err => console.log("Audio play blocked by browser:", err));
+        }
+
         logDiv.style.color = "#00ff66"; // Green
         logDiv.innerText = "✅ Hadir: " + data.name + " | Kelas: " + data.className + " (" + data.matric + ")";
+        
+        // Tunjuk Butang Done
+        doneBtn.style.display = "block";
       } else {
         logDiv.style.color = "#ff4444"; // Red
         logDiv.innerText = "❌ QR kod tidak sah!";
+        
+        // If not dia akan reset
+        setTimeout(resetScanner, 3000);
       }
     })
     .catch(err => {
       logDiv.style.color = "#ff4444";
       logDiv.innerText = "Error: " + err.message;
-    })
-    .finally(() => {
-      setTimeout(() => {
-        logDiv.style.color = "#ffffff";
-        logDiv.innerText = "Sedia untuk imbasan seterusnya";
-        isScanning = true;
-      }, 2500);
+      setTimeout(resetScanner, 3000);
     });
 }
 
-// Initialize QR Scanner with responsive box sizing
+function resetScanner() {
+  let logDiv = document.getElementById('log');
+  let doneBtn = document.getElementById('doneBtn');
+
+  logDiv.style.color = "#ffffff";
+  logDiv.innerText = "Sedia untuk imbasan seterusnya";
+  doneBtn.style.display = "none";
+  
+  isScanning = true;
+}
+
 let html5QrcodeScanner = new Html5QrcodeScanner(
   "reader", 
   { 
